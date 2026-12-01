@@ -758,3 +758,16 @@ item.
   `tech.md` has no exit codes. They are in `design.md` §4.
 - *Milestone 1* credited "Autopilot execution". Which Kiro mode was used was
   not recorded, so KIRO.md does not repeat it.
+
+---
+
+## 2026-12-01 — Correction: screenshot names
+
+**Tooling used:** Claude Code (not a Kiro surface).
+
+The Part B entry says `repair-glow.jpg` and `v1-quiet.jpg` have swapped
+contents. That was true for a few minutes: the first capture of
+`repair-glow.jpg` missed the glow and was retaken. Kiro saw the files before
+the retake. As committed now, `repair-glow.jpg` shows the amber repair glow
+(18 findings) and `v1-quiet.jpg` shows the quiet 10:00 pm baseline. The
+README image paths were swapped back so each caption matches its image.
