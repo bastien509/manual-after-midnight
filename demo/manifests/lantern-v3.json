@@ -1,0 +1,74 @@
+{
+  "tool": "lantern",
+  "version": "3.0.0",
+  "commands": {
+    "glow": {
+      "description": "Control the lantern's glow",
+      "subcommands": {
+        "set": {
+          "description": "Set glow parameters",
+          "flags": {
+            "--light-up": {
+              "description": "Turn the glow on"
+            },
+            "--flicker": {
+              "description": "Enable flicker mode (deprecated, use --effect=flicker)"
+            },
+            "--effect": {
+              "takesValue": true,
+              "description": "Visual effect: flicker, pulse, steady"
+            },
+            "-q": { "description": "Quiet output" },
+            "-v": { "description": "Verbose output" },
+            "-y": { "description": "Assume yes for prompts" },
+            "-n": { "description": "Dry run, no changes" }
+          }
+        }
+      }
+    },
+    "dim": {
+      "description": "Dim the lantern",
+      "flags": {
+        "--level": { "takesValue": true, "description": "Target level 0-100" },
+        "--fade": { "description": "Dim gradually (renamed from --wane)" }
+      }
+    },
+    "snuff": {
+      "description": "Extinguish the lantern",
+      "flags": {
+        "--force": { "description": "Skip the confirmation prompt" },
+        "--reason": { "takesValue": true, "description": "Log the reason for extinction" }
+      }
+    },
+    "list": {
+      "description": "List known lanterns",
+      "flags": {
+        "--all": { "description": "Include extinguished lanterns" },
+        "--format": { "takesValue": true, "description": "Output format: table, json, csv" }
+      }
+    }
+  },
+  "changes": {
+    "removed": [
+      {
+        "flag": "--wane",
+        "command": "lantern glow set"
+      }
+    ],
+    "renamed": [
+      {
+        "from": "--wane",
+        "to": "--fade",
+        "command": "lantern dim"
+      }
+    ],
+    "deprecated": [
+      {
+        "flag": "--flicker",
+        "command": "lantern glow set",
+        "replacement": "--effect=flicker",
+        "note": "Effects are being unified under --effect in v4.0"
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.cache/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+*.local
+
+# Build outputs
+apps/web/dist/
+
+# Never ignore .kiro — hackathon requirement
+# (do NOT add .kiro here)

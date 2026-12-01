@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Core Property Tests on Save",
+      "trigger": "PostFileSave",
+      "description": "When core source files are saved, run all core tests including property-based suites",
+      "matcher": "packages/core/src/.*\\.(ts|js)$",
+      "action": {
+        "type": "command",
+        "command": "cd packages/core && npx vitest run 2>&1",
+        "timeout": 60
+      }
+    }
+  ]
+}

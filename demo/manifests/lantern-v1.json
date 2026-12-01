@@ -1,0 +1,53 @@
+{
+  "tool": "lantern",
+  "version": "1.0.0",
+  "commands": {
+    "glow": {
+      "description": "Control the lantern's glow",
+      "subcommands": {
+        "set": {
+          "description": "Set glow parameters",
+          "flags": {
+            "--illuminate": {
+              "aliases": ["--light"],
+              "description": "Turn the glow on"
+            },
+            "--glow-radius": {
+              "takesValue": true,
+              "description": "Radius of the glow in millimeters"
+            },
+            "--wane": {
+              "description": "Gradually reduce the glow over time"
+            },
+            "--flicker": {
+              "description": "Enable flicker mode"
+            },
+            "-q": { "description": "Quiet output" },
+            "-v": { "description": "Verbose output" },
+            "-y": { "description": "Assume yes for prompts" },
+            "-n": { "description": "Dry run, no changes" }
+          }
+        }
+      }
+    },
+    "dim": {
+      "description": "Dim the lantern",
+      "flags": {
+        "--wane": { "description": "Dim gradually" },
+        "--level": { "takesValue": true, "description": "Target level 0-100" }
+      }
+    },
+    "snuff": {
+      "description": "Extinguish the lantern",
+      "flags": {
+        "--force": { "description": "Skip the confirmation prompt" }
+      }
+    },
+    "list": {
+      "description": "List known lanterns",
+      "flags": {
+        "--all": { "description": "Include extinguished lanterns" }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Docs Check on Save",
+      "trigger": "PostFileSave",
+      "description": "When a demo doc or manifest is saved, run mam check and report findings in the terminal",
+      "matcher": "(demo/docs/.*\\.md|demo/manifests/.*\\.json)$",
+      "action": {
+        "type": "command",
+        "command": "node packages/cli/dist/index.js check demo/docs --from demo/manifests/lantern-v1.json --to demo/manifests/lantern-v2.json 2>&1 || true",
+        "timeout": 30
+      }
+    }
+  ]
+}

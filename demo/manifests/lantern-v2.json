@@ -1,0 +1,71 @@
+{
+  "tool": "lantern",
+  "version": "2.0.0",
+  "commands": {
+    "glow": {
+      "description": "Control the lantern's glow",
+      "subcommands": {
+        "set": {
+          "description": "Set glow parameters",
+          "flags": {
+            "--light-up": {
+              "description": "Turn the glow on (renamed from --illuminate)"
+            },
+            "--flicker": {
+              "description": "Enable flicker mode"
+            },
+            "--wane": {
+              "description": "Gradually reduce the glow (soft-deprecated, use --dim)"
+            },
+            "-q": { "description": "Quiet output" },
+            "-v": { "description": "Verbose output" },
+            "-y": { "description": "Assume yes for prompts" },
+            "-n": { "description": "Dry run, no changes" }
+          }
+        }
+      }
+    },
+    "dim": {
+      "description": "Dim the lantern",
+      "flags": {
+        "--level": { "takesValue": true, "description": "Target level 0-100" },
+        "--wane": { "description": "Dim gradually" }
+      }
+    },
+    "snuff": {
+      "description": "Extinguish the lantern",
+      "flags": {
+        "--force": { "description": "Skip the confirmation prompt" }
+      }
+    },
+    "list": {
+      "description": "List known lanterns",
+      "flags": {
+        "--all": { "description": "Include extinguished lanterns" }
+      }
+    }
+  },
+  "changes": {
+    "removed": [
+      {
+        "flag": "--glow-radius",
+        "command": "lantern glow set"
+      }
+    ],
+    "renamed": [
+      {
+        "from": "--illuminate",
+        "to": "--light-up",
+        "command": "lantern glow set"
+      }
+    ],
+    "deprecated": [
+      {
+        "flag": "--wane",
+        "command": "lantern glow set",
+        "replacement": "--dim",
+        "note": "Use `lantern dim --level <n>` instead of --wane for smooth dimming"
+      }
+    ]
+  }
+}

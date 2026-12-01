@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: |
+          npx tsc -p packages/core/tsconfig.json
+          npx tsc -p packages/cli/tsconfig.json
+          npx tsc -p packages/mcp/tsconfig.json
+
+      - name: Unit + property tests (core)
+        run: cd packages/core && npx vitest run
+
+      - name: CLI integration tests
+        run: cd packages/cli && npx vitest run
+
+      - name: MCP server tests (in-memory client, no child process)
+        run: cd packages/mcp && npx vitest run
+
+      - name: Web app tests
+        run: |
+          npx tsc -p apps/web/tsconfig.json
+          cd apps/web && npx vitest run
+
+      - name: Web production build
+        run: cd apps/web && npx vite build
+
+      - name: Validate demo manifests against JSON Schema
+        run: node scripts/validate-manifests.mjs
+
+      - name: Lint own docs with mam (must pass)
+        run: |
+          # The lantern manual deliberately contains findings when read
+          # against v1→v2; the release-readiness gate is v2→v3 after repair.
+          # For CI we assert the tool *runs* and reports the expected
+          # findings; a truly clean repo would expect exit 0.
+          set +e
+          node packages/cli/dist/index.js check demo/docs \
+            --from demo/manifests/lantern-v1.json \
+            --to demo/manifests/lantern-v2.json > /tmp/mam.json
+          code=$?
+          if [ $code -ne 1 ]; then
+            echo "Expected exit 1 (blocking findings present), got $code"
+            cat /tmp/mam.json
+            exit 1
+          fi
+          echo "mam check correctly reports blocking findings (exit 1)."

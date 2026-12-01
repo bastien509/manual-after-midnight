@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://manual-after-midnight/cli-manifest.schema.json",
+  "title": "CLI Manifest",
+  "description": "Versioned manifest of a CLI tool's commands, subcommands, flags, and changes between releases.",
+  "type": "object",
+  "required": ["tool", "version", "commands"],
+  "additionalProperties": false,
+  "properties": {
+    "tool": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Tool name as it appears in documentation (e.g. 'lantern')."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?(-[a-zA-Z0-9.]+)?$",
+      "description": "Semantic version string."
+    },
+    "commands": {
+      "type": "object",
+      "description": "Top-level commands keyed by name.",
+      "additionalProperties": {
+        "$ref": "#/definitions/CommandDef"
+      }
+    },
+    "changes": {
+      "$ref": "#/definitions/ManifestChanges"
+    }
+  },
+  "definitions": {
+    "FlagDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "description": { "type": "string" },
+        "takesValue": { "type": "boolean" }
+      }
+    },
+    "SubcommandDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "flags": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/FlagDef" }
+        },
+        "description": { "type": "string" }
+      }
+    },
+    "CommandDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "flags": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/FlagDef" }
+        },
+        "subcommands": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/SubcommandDef" }
+        },
+        "description": { "type": "string" }
+      }
+    },
+    "RemovedChange": {
+      "type": "object",
+      "required": ["flag"],
+      "additionalProperties": false,
+      "properties": {
+        "flag": { "type": "string" },
+        "command": { "type": "string" }
+      }
+    },
+    "RenamedChange": {
+      "type": "object",
+      "required": ["from", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "command": { "type": "string" }
+      }
+    },
+    "DeprecatedChange": {
+      "type": "object",
+      "required": ["flag"],
+      "additionalProperties": false,
+      "properties": {
+        "flag": { "type": "string" },
+        "command": { "type": "string" },
+        "replacement": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "ManifestChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "removed": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/RemovedChange" }
+        },
+        "renamed": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/RenamedChange" }
+        },
+        "deprecated": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/DeprecatedChange" }
+        }
+      }
+    }
+  }
+}

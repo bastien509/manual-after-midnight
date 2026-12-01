@@ -1,0 +1,658 @@
+/*
+ * Manual After Midnight — "Candlelit study" theme
+ *
+ * A dark room, one parchment page lit by a candle. Dead flags haunt their
+ * exact position as afterimages; the scrubber is a clock running to midnight.
+ * The spooky parts carry meaning: the glow marks the smallest actionable
+ * edit, and the old text stays visible in place.
+ *
+ * System font stacks only — no web fonts, logos, images or music.
+ * Contrast: every text colour below is ≥ 4.5:1 on the surface it sits on
+ * (ratios noted). Glow is decoration on top of AA-contrast ink, never the
+ * only signal: every finding also has an icon and a text label (AR-1).
+ */
+
+/* ── Design tokens ─────────────────────────────────────────────────────── */
+:root {
+  /* The room */
+  --room:            #0e0a07;
+  --room-warm:       #3a2413;
+  --wood:            #1d150f;   /* panels */
+  --wood-raised:     #2a1f16;
+  --wood-line:       #4a3826;
+  --cream:           #f1e4c8;   /* 14.9:1 on --wood */
+  --cream-dim:       #cdb791;   /*  9.2:1 on --wood */
+
+  /* The page */
+  --paper:           #efe2c4;
+  --paper-edge:      #c9a774;
+  --ink:             #2a1a0c;   /* 13.6:1 on --paper */
+  --ink-mid:         #5a3d1e;   /*  7.6:1 on --paper */
+
+  /* Candle */
+  --candle:          #f0b13e;   /* 9.9:1 on --wood */
+  --candle-deep:     #e39a22;
+  --on-candle:       #1a1007;   /* 9.6:1 on --candle */
+
+  /* Finding inks — all on --paper */
+  --removed:         #8e1b14;   /* 7.4:1 */
+  --renamed-old:     #4b5770;   /* 5.9:1 — the ghost of the old name */
+  --renamed-new:     #7a4300;   /* 6.6:1 — the name materialising */
+  --deprecated:      #6a4a00;   /* 6.9:1 */
+  --unknown:         #3d3a36;   /* 10.1:1 */
+
+  /* Same meanings on the dark panel */
+  --removed-on-wood:    #ff9a8a; /* 8.0:1 */
+  --renamed-on-wood:    #f0b13e; /* 9.9:1 */
+  --deprecated-on-wood: #e8cf7a; /* 11.4:1 */
+  --unknown-on-wood:    #c9c2b6; /* 10.5:1 */
+
+  /* Glows (turned off by prefers-reduced-motion) */
+  --glow-removed:    0 0 6px rgba(200, 40, 25, 0.55), 0 -3px 5px rgba(142, 27, 20, 0.25);
+  --glow-renamed:    0 0 8px rgba(240, 177, 62, 0.85);
+  --glow-candle:     0 0 18px rgba(240, 177, 62, 0.45);
+
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  --font-mono:  ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+
+  --radius: 6px;
+  --transition: 180ms ease;
+}
+
+/* ── Accessibility: prefers-reduced-motion ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --glow-removed: none;
+    --glow-renamed: none;
+    --glow-candle: none;
+    --transition: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* ── Reset / base ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--room);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 22% 0%, rgba(240, 177, 62, 0.18), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 30%, var(--room-warm), var(--room) 75%);
+  background-attachment: fixed;
+  color: var(--cream);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--candle);
+  outline-offset: 2px;
+}
+
+/* ── Visually hidden (SR-only) ─────────────────────────────────────────── */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── App shell ──────────────────────────────────────────────────────────── */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 1.25rem 2rem;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 0 0.75rem;
+}
+.candle {
+  width: 34px;
+  height: 56px;
+  flex: none;
+  overflow: visible;
+}
+.candle-flame {
+  transform-origin: 17px 22px;
+  animation: flame 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(240, 177, 62, 0.9));
+}
+.candle-halo {
+  animation: halo 3.4s ease-in-out infinite;
+}
+@keyframes flame {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  20%      { transform: scale(0.94, 1.06) rotate(-2deg); }
+  45%      { transform: scale(1.04, 0.95) rotate(1.5deg); }
+  70%      { transform: scale(0.97, 1.04) rotate(-1deg); }
+}
+@keyframes halo {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 0.85; }
+}
+.app-title {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--candle);
+  text-shadow: var(--glow-candle);
+}
+.app-tagline {
+  margin: 0.1rem 0 0;
+  color: var(--cream-dim);
+  font-style: italic;
+  font-size: 0.98rem;
+}
+
+/* ── Controls bar ───────────────────────────────────────────────────────── */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.6rem 0 0.9rem;
+  border-bottom: 1px solid var(--wood-line);
+  margin-bottom: 0.9rem;
+}
+
+.btn-ghost,
+.file-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--wood-line);
+  border-radius: var(--radius);
+  background: var(--wood);
+  color: var(--cream);
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+.btn-ghost:hover,
+.file-label:hover {
+  border-color: var(--candle);
+  background: var(--wood-raised);
+}
+.file-label:focus-within {
+  outline: 2px solid var(--candle);
+  outline-offset: 2px;
+}
+
+.export-group {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* ── Scrubber: the midnight clock ───────────────────────────────────────── */
+.scrubber-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.4rem 0 1rem;
+  margin-bottom: 0.4rem;
+}
+.clock {
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+.clock-face   { fill: var(--wood); stroke: var(--candle); stroke-width: 2; }
+.clock-tick   { stroke: var(--cream-dim); stroke-width: 2; stroke-linecap: round; }
+.clock-noon   { stroke: var(--candle); stroke-width: 3; }
+.clock-hand   {
+  stroke: var(--candle);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform-origin: 32px 32px;
+  transition: transform 600ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.clock-hand-short { stroke: var(--cream); stroke-width: 3; stroke-linecap: round; }
+.clock-pin    { fill: var(--candle); }
+
+.scrubber-track { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.scrubber-label {
+  font-size: 0.8rem;
+  color: var(--cream-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.scrubber-input {
+  width: 100%;
+  accent-color: var(--candle);
+  cursor: pointer;
+  margin: 0.2rem 0;
+}
+.scrubber-stops {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scrubber-stops button {
+  background: none;
+  border: none;
+  padding: 0.1rem 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--cream-dim);
+  cursor: pointer;
+  border-radius: 4px;
+}
+.scrubber-stops button[aria-pressed='true'] {
+  color: var(--candle);
+  text-shadow: var(--glow-candle);
+  font-weight: 600;
+}
+.scrubber-current-label {
+  font-size: 0.95rem;
+  color: var(--candle);
+  white-space: nowrap;
+  text-align: right;
+}
+.scrubber-current-label small {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--cream-dim);
+  font-style: italic;
+}
+
+/* ── Manifest validation errors ─────────────────────────────────────────── */
+.manifest-errors {
+  background: #3a1410;
+  border: 1px solid var(--removed-on-wood);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.9rem;
+  color: #ffd9d1;             /* 12.6:1 on #3a1410 */
+}
+.manifest-errors ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+/* ── Paste area ─────────────────────────────────────────────────────────── */
+.paste-area {
+  margin-bottom: 0.9rem;
+  border: 1px solid var(--wood-line);
+  border-radius: var(--radius);
+  background: var(--wood);
+}
+.paste-area summary {
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--cream-dim);
+  user-select: none;
+}
+.paste-textarea {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: none;
+  border-top: 1px solid var(--wood-line);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  background: var(--paper);
+  color: var(--ink);
+  resize: vertical;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* ── Editor layout ──────────────────────────────────────────────────────── */
+.editor-area { flex: 1; }
+.editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .editor-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── Manuscript: the candlelit page ─────────────────────────────────────── */
+.manuscript {
+  position: relative;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 30% 10%, rgba(255, 236, 190, 0.65), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 50% 50%, transparent 60%, rgba(120, 72, 24, 0.28));
+  border-radius: 4px;
+  padding: 2.25rem 2.75rem;
+  box-shadow:
+    inset 0 0 60px rgba(150, 98, 40, 0.45),
+    inset 0 0 6px rgba(90, 55, 20, 0.5),
+    0 0 0 1px var(--paper-edge),
+    0 20px 60px rgba(0, 0, 0, 0.65),
+    0 0 90px rgba(240, 177, 62, 0.12);
+  overflow-y: auto;
+  max-height: calc(100vh - 250px);
+  min-height: 420px;
+  outline: none;
+  color: var(--ink);
+}
+/* Candlelight breathing over the page (decoration only) */
+.manuscript::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 70% 50% at 25% 5%, rgba(255, 214, 140, 0.22), transparent 70%);
+  animation: candlelight 4.2s ease-in-out infinite;
+}
+@keyframes candlelight {
+  0%, 100% { opacity: 0.6; }
+  30%      { opacity: 1; }
+  55%      { opacity: 0.75; }
+  80%      { opacity: 0.95; }
+}
+
+.manuscript-text {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink);
+}
+
+/* ── Afterimages in the manuscript ──────────────────────────────────────── */
+.finding-span {
+  position: relative;
+  display: inline;
+  border-radius: 3px;
+  scroll-margin: 40vh;
+}
+.finding-span:focus {
+  outline: 2px solid var(--candle-deep);
+  outline-offset: 2px;
+  background: rgba(240, 177, 62, 0.22);
+}
+
+/* removed: a hollow, faintly glowing afterimage of the dead flag */
+.finding-removed .finding-token {
+  color: var(--removed);
+  text-shadow: var(--glow-removed);
+  text-decoration: line-through 1px rgba(142, 27, 20, 0.7);
+  border: 1px dashed var(--removed);
+  border-radius: 3px;
+  padding: 0 2px;
+  animation: haunt 3.2s ease-in-out infinite;
+}
+@keyframes haunt {
+  0%, 100% { text-shadow: var(--glow-removed); }
+  50%      { text-shadow: 0 0 2px rgba(200, 40, 25, 0.35), 0 -6px 7px rgba(142, 27, 20, 0.18); }
+}
+
+/* renamed: the ghost of the old name, the new one materialising beside it */
+.finding-renamed .finding-token {
+  color: var(--renamed-old);
+  font-style: italic;
+  text-decoration: line-through 1px var(--renamed-old);
+  border: 1px dashed var(--renamed-old);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.finding-renamed .materialising {
+  color: var(--renamed-new);
+  font-weight: 600;
+  text-shadow: var(--glow-renamed);
+  animation: materialise 2.6s ease-in-out infinite;
+}
+@keyframes materialise {
+  0%, 100% { text-shadow: 0 0 2px rgba(240, 177, 62, 0.4); }
+  50%      { text-shadow: var(--glow-renamed); }
+}
+
+/* deprecated: a warning stain under the word */
+.finding-deprecated .finding-token {
+  color: var(--deprecated);
+  text-decoration: underline dashed 2px var(--deprecated);
+  text-underline-offset: 4px;
+  background: rgba(232, 207, 122, 0.35);
+  border-radius: 3px;
+}
+
+/* unknown: a scrawl that was never in any release */
+.finding-unknown .finding-token {
+  color: var(--unknown);
+  text-decoration: underline wavy 1.5px var(--removed);
+  text-underline-offset: 4px;
+}
+
+/* Icon + text label next to every afterimage (AR-1) */
+.finding-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  margin-left: 3px;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  font-family: var(--font-serif);
+  font-size: max(0.74em, 11px);
+  line-height: 1.45;
+  vertical-align: 0.15em;
+  background: var(--wood);
+  color: var(--cream);
+}
+.finding-removed .finding-badge    { background: var(--removed); color: #fff1ec; }  /* 8.6:1 */
+.finding-renamed .finding-badge    { background: var(--renamed-new); color: #fff4e0; } /* 7.0:1 */
+.finding-deprecated .finding-badge { background: var(--deprecated); color: #fff6dc; } /* 7.6:1 */
+.finding-unknown .finding-badge    { background: var(--unknown); color: #f3efe8; }    /* 10.4:1 */
+.finding-badge .badge-label { font-style: normal; font-weight: 600; }
+
+/* A repaired flag glows once as it settles into ink */
+.just-repaired {
+  border-radius: 3px;
+  animation: settle 2.4s ease-out 1 both;
+}
+@keyframes settle {
+  0%   { background: rgba(240, 177, 62, 0.75); box-shadow: 0 0 14px rgba(240, 177, 62, 0.9); }
+  100% { background: transparent; box-shadow: 0 0 0 rgba(240, 177, 62, 0); }
+}
+
+/* ── Findings panel: the ledger by the candle ───────────────────────────── */
+.findings-panel {
+  background: var(--wood);
+  border: 1px solid var(--wood-line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 250px);
+  overflow-y: auto;
+  position: sticky;
+  top: 0.75rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.findings-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--wood-line);
+  background: var(--wood-raised);
+}
+.findings-count {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cream);
+}
+.findings-tally {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--cream-dim);
+}
+
+.btn-repair-all,
+.btn-repair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--candle);
+  border-radius: var(--radius);
+  background: var(--candle);
+  color: var(--on-candle);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), box-shadow var(--transition);
+}
+.btn-repair-all { font-size: 0.82rem; padding: 0.3rem 0.7rem; }
+.btn-repair     { font-size: 0.82rem; padding: 0.25rem 0.6rem; }
+.btn-repair code { font-family: var(--font-mono); font-size: 0.78rem; }
+.btn-repair-all:hover,
+.btn-repair:hover {
+  background: #f6c15e;
+  box-shadow: var(--glow-candle);
+}
+
+.findings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+}
+
+.finding-item {
+  padding: 0.75rem 0.9rem 0.8rem;
+  border-bottom: 1px solid var(--wood-line);
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.finding-item-removed    { border-left-color: var(--removed-on-wood); }
+.finding-item-renamed    { border-left-color: var(--renamed-on-wood); }
+.finding-item-deprecated { border-left-color: var(--deprecated-on-wood); }
+.finding-item-unknown    { border-left-color: var(--unknown-on-wood); }
+.finding-item:hover,
+.finding-item:focus {
+  background: var(--wood-raised);
+  outline: none;
+}
+.finding-item:focus-visible {
+  outline: 2px solid var(--candle);
+  outline-offset: -2px;
+}
+
+.finding-item-header {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.3rem;
+}
+
+.finding-type-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  gap: 0.25rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.finding-item-removed .finding-type-badge    { color: var(--removed-on-wood); }
+.finding-item-renamed .finding-type-badge    { color: var(--renamed-on-wood); }
+.finding-item-deprecated .finding-type-badge { color: var(--deprecated-on-wood); }
+.finding-item-unknown .finding-type-badge    { color: var(--unknown-on-wood); }
+
+.finding-location {
+  font-size: 0.78rem;
+  color: var(--cream-dim);
+  font-family: var(--font-mono);
+  margin-left: auto;
+}
+.finding-token-code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  background: #120d09;
+  padding: 0 4px;
+  border-radius: 3px;
+  color: var(--cream);
+}
+
+.finding-message {
+  font-size: 0.84rem;
+  margin: 0 0 0.45rem;
+  color: var(--cream-dim);
+  line-height: 1.45;
+}
+
+.finding-no-repair {
+  font-size: 0.8rem;
+  color: var(--cream-dim);
+  font-style: italic;
+}
+
+.findings-empty {
+  padding: 2rem 1.25rem;
+  text-align: center;
+  color: var(--cream-dim);
+  font-style: italic;
+}
+.findings-empty strong {
+  display: block;
+  font-style: normal;
+  color: var(--candle);
+  font-size: 1.05rem;
+  margin-bottom: 0.3rem;
+}
+
+.loading-state {
+  padding: 2rem;
+  text-align: center;
+  color: var(--cream-dim);
+}
+
+/* The afterimage the findings list is pointing at */
+.finding-span.is-current {
+  outline: 2px solid var(--candle-deep);
+  outline-offset: 2px;
+  background: rgba(240, 177, 62, 0.22);
+}
