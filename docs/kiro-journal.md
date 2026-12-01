@@ -647,3 +647,27 @@ Node.js 20 actions are deprecated and forced onto Node.js 24.
 **License in the About section:** the API reports `MIT License`
 (spdx `MIT`). The repo's HTML page contains the "MIT license" label. I did
 not see the About sidebar in a browser.
+
+---
+
+## 2026-12-01: Pages deployed (re-run)
+
+**Re-run:** `GET /pages` showed `build_type=workflow`, so no PUT was
+needed. `POST /actions/runs/46711728981/rerun` returned HTTP 201 at
+18:25:25Z.
+
+**Result:** attempt 2 succeeded. It started at 18:25:24Z and finished at
+18:26:03Z. All 9 steps passed, including Setup Pages, Upload artifact and
+Deploy to GitHub Pages.
+
+**Pages URL:** https://bastien509.github.io/manual-after-midnight/
+- The URL is the `html_url` from the authenticated `GET /pages` just before
+  the re-run.
+- A second authenticated read after the deploy was not possible.
+  `git credential fill` stopped returning (likely a Windows sign-in prompt).
+- The live site was checked without auth: HTTP 200, title
+  "Manual After Midnight", JS bundle HTTP 200.
+
+**Cause of the first failure:** the first run started at 18:10:55Z, on the
+initial push, before Pages was enabled. `Setup Pages` therefore got
+`Not Found`. No code was changed.
