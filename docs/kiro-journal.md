@@ -590,3 +590,60 @@ the manual by hand in the editor for the hook test.
   Fix: `packages/mcp` now declares `zod ^4.0.0` (the version the code had
   really been running on). One zod (4.6.7) is installed, `npm ci` passes, and
   the build is clean.
+
+---
+
+## 2026-12-01: GitHub repo created and first push
+
+**Tooling used:** the Kiro IDE agent, running git and PowerShell calls to
+the GitHub REST API. The GitHub CLI is not installed. The token was read in
+memory with `git credential fill` and was never printed or written to disk.
+
+**What was run:**
+1. `npm ci`, `npm run build` and `npm test` all passed: cli 5, core 61,
+   mcp 11, web 11.
+2. `git init -b main` and `git add -A` staged 74 files. These include all of
+   `.kiro/` (agents, hooks, settings, specs, steering) and `LICENSE`.
+   Nothing from `node_modules/`, `dist/`, `.env` or `*.log` was staged.
+3. Initial commit `4cbbf61`, made with the existing git identity (bastien509).
+4. The API check showed the token belongs to `bastien509` and that the repo
+   did not exist. The repo was then created as public with
+   `POST /user/repos`.
+5. `git push -u origin main` succeeded.
+6. Pages was enabled with `POST /pages {"build_type":"workflow"}`. Topics
+   were set to cli, documentation, kiro, kiroween, mcp,
+   property-based-testing, react and typescript.
+
+**Repo:** https://github.com/bastien509/manual-after-midnight
+
+**What broke:**
+- **Description encoding.** The first description was stored with `Â·`
+  (U+00C2) instead of `·` (U+00B7). The cause: the PowerShell script was
+  saved as UTF-8 without a BOM, and Windows PowerShell 5.1 reads such files
+  as ANSI. It was fixed with `PATCH /repos/...`, building the character
+  from its code point in an ASCII-only script. GitHub now stores U+00B7.
+- **First Pages run failed.** The step order pushed first and enabled Pages
+  afterwards, so the run started before the Pages site existed.
+
+**First workflow runs (both started 2026-12-01T18:10:55Z):**
+
+| Workflow | Conclusion |
+|---|---|
+| CI | success |
+| Deploy web editor to GitHub Pages | failure |
+
+The Pages run failed at step 7 `Setup Pages`. Steps 1 to 6 (checkout,
+`npm ci`, build core, build web) passed:
+
+```
+##[error]Get Pages site failed. Please verify that the repository has Pages enabled and configured to build using GitHub Actions, ...
+##[error]HttpError: Not Found - https://docs.github.com/rest/pages/pages#get-a-apiname-pages-site
+```
+
+No code was changed. A re-run of that workflow has not been done yet, so a
+successful deploy is not observed. The run also logged a warning that
+Node.js 20 actions are deprecated and forced onto Node.js 24.
+
+**License in the About section:** the API reports `MIT License`
+(spdx `MIT`). The repo's HTML page contains the "MIT license" label. I did
+not see the About sidebar in a browser.
