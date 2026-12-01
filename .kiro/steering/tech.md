@@ -14,9 +14,10 @@
 - **Manifests:** JSON with a JSON Schema (`schemas/cli-manifest.schema.json`)
   in-repo; validation via `ajv` in tests and the CLI.
 - **Testing:** `vitest` + `fast-check` (property-based, required). Unit tests
-  cover parsing, diffing, repair. Property tests cover the six invariants below.
-- **Deploy:** static build (`vite build`) on a public host (GitHub Pages) at a
-  public URL, no login. Desktop web browser only.
+  cover parsing, diffing, repair. Property tests cover the seven invariants below.
+- **Deploy:** static build (`vite build`), no login, desktop web browser only.
+  Live at https://petiht.com/midnight/, mirrored on GitHub Pages
+  (https://bastien509.github.io/manual-after-midnight/, `pages.yml`).
 
 ## Testing rules
 
@@ -27,6 +28,8 @@
    - Parse then re-serialize an unrepaired document is byte-for-byte identical.
    - Only findings with a declared replacement are ever repairable.
    - Every reported span, sliced from the original text, equals the reported token.
+   - P7. `checkRange([from, to])` reports the same findings (type, span, token,
+     replacement) as `check(from, to)`.
 2. Every property test that finds a counterexample gets a regression unit test
    with the minimized case, and a journal entry.
 3. No test may execute shell commands. Nothing in this product executes user input.
@@ -48,6 +51,16 @@
 ## Security & licensing
 
 - No execution of user-provided commands, ever. The product is a linter, not a runner.
+- MCP server (`packages/mcp`), binding:
+  - Never spawns a process or runs a command.
+  - Workspace-only paths. Every path is checked lexically first (`..`,
+    absolute paths), before touching the disk, then again after
+    `fs.realpathSync` (symlinks). Anything outside is refused.
+  - Reads only `.md` and `.json`. Writes only `.md`.
+  - `apply_declared_repairs` is a dry run by default; it writes only with
+    `dryRun: false`.
+  - Manifest errors return as tool errors listing the schema paths, never a
+    stack trace.
 - No third-party logos, fonts, or music without a permissive license. Prefer
   system font stacks and self-made assets.
 - MIT license. Disclose any pre-existing code in the README; anything we didn't

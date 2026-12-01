@@ -23,28 +23,38 @@ Both audiences are comfortable with Markdown and JSON but may not write code.
 
 > *Find the command-line flags that died while their documentation lived on.*
 
-## Demo Story (for the video script)
+## Live app
 
-**Opening hook (0:00–0:20):** A short, well-formatted `lantern` manual is on
-screen. A user copies a command from it and runs it. The terminal prints
-`unknown flag: --glow-radius`. The manual looks fine. The flag just … died.
+- Live: https://petiht.com/midnight/
+- Mirror (GitHub Pages): https://bastien509.github.io/manual-after-midnight/
+- Desktop web browser, no login.
 
-**Core demo (0:20–1:10):** Open the web editor. Load the `lantern` manual and
-drag the release scrubber from v1.0 → v2.0. At the exact positions of `--glow-radius`
-and `--illuminate`, ghost outlines appear. The renamed flag (`--illuminate` →
-`--light-up`) shows a repair button; one click replaces it. The removed flag
-stays unresolved with a plain explanation. The unknown/typo flag (`--glwo`) is
-flagged separately.
+## Demo Story: "Mara at midnight" (for the video script)
 
-**CI demo (1:10–1:40):** `mam check docs/ --from v1.json --to v2.json` exits 1
-in a terminal. The same MCP tool `check_docs` is called from inside Kiro and
-returns a structured findings report.
+Mara is a technical writer. It is 11:58 pm and lantern v3 ships at midnight.
 
-**How Kiro built it (1:40–2:20):** Show the spec driving implementation, a save
-hook firing and reporting findings, and a property-based test counterexample that
-caught a real bug.
+**Hook (0:00 to 0:20):** a reader copies
+`lantern glow set --illuminate --glow-radius 80` from a manual that looks
+perfect, and the terminal answers "unknown flag".
 
-**Close (2:20–2:30):** One-sentence impact, call to action.
+**Haunted editor (0:20 to 1:10):** Mara drags the midnight clock from
+10:00 pm (v1) to 11:00 pm (v2). Ghosts rise at the exact characters that
+died. She repairs `--illuminate` in one click, and the new text glows amber,
+then settles into ink. `--glow-radius` stays haunted and says why (removed,
+no replacement). `--glwo` is flagged as unknown. At midnight (v3) the v2
+rename is still repairable thanks to the release chain, and `--flicker` shows
+as deprecated with a valid repair (`--effect=flicker`).
+
+**Same truth in CI (1:10 to 1:40):** `mam check ... --via ...` exits 1 and
+blocks the release. Kiro's release-docs-auditor answers `VERDICT: BLOCK`
+through the MCP tools. (This needs Kiro connected to the MCP server; it is
+not yet recorded in the journal.)
+
+**How Kiro built it (1:40 to 2:20):** the spec (requirements, design,
+tasks), steering, the hooks, the property-test counterexample, and honest
+journal entries.
+
+**Close (2:20 to 2:30):** Mara ships on time. Tagline, then both URLs.
 
 ## Hackathon Category
 

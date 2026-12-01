@@ -671,3 +671,90 @@ Deploy to GitHub Pages.
 **Cause of the first failure:** the first run started at 18:10:55Z, on the
 initial push, before Pages was enabled. `Setup Pages` therefore got
 `Not Found`. No code was changed.
+
+---
+
+## 2026-12-01: Milestone 5 Part A, real Kiro evidence (mostly not observed)
+
+**A1, MCP connection: not connected.** The Kiro IDE session's workspace root
+is still `C:/Users/admin/ai2pro/project build with kiro`, the parent folder.
+That root has only `.kiro/hooks/`. It has no `.kiro/settings/mcp.json`, and
+there is no user-level `~/.kiro/settings/mcp.json`. The project's config is
+at `manual-after-midnight/.kiro/settings/mcp.json`, one level down, so Kiro
+did not load it. No error message was shown: the `manual-after-midnight`
+tools were simply absent from the agent's tool list. The agent cannot open
+the IDE's MCP panel. As the brief instructs, Part A stopped here.
+
+**A2, MCP tool calls from Kiro:** not done, not observed.
+
+**A3, release-docs-auditor:** not run, not observed.
+
+**A4, docs-check hook update and save test:** not done. Part A stopped at
+A1. One more reason to wait: in this setup `createHook` writes to the
+opened root's `.kiro/hooks/`, not the project's (seen in Milestone 2).
+
+**A5, Kiro powers:** none were listed in this agent session's resource
+catalogue (only built-in tools). Whether the IDE offers powers elsewhere is
+not observed.
+
+**Still true:** the server works when a non-Kiro MCP client starts it (see
+the Milestone 4 and 2026-12-01 entries). Kiro calling it is still the open
+item.
+
+**To unblock:** in Kiro, choose File, then Open Folder, and pick
+`manual-after-midnight/` itself, then repeat A1 to A4.
+
+**Tasks.md:** no Milestone 4 box changes.
+
+---
+
+## 2026-12-01: Milestone 5 Part B, steering, README and write-ups
+
+**Tooling used:** Kiro IDE agent. No code, test, demo file, theme or
+`docs/img/*` was changed. The `docs-check` hook was not touched; see Part A.
+
+**Files written:**
+- `.kiro/steering/product.md`: the "Mara at midnight" demo story, plus both
+  app URLs.
+- `.kiro/steering/tech.md`: invariant P7, the MCP security rules (no process
+  spawning; workspace-only paths, checked lexically and then by realpath;
+  dry run by default) and an updated deploy line.
+- `.kiro/steering/structure.md`: the layout redrawn from `git ls-files`,
+  adding `range.ts`, `regressions.test.ts`, `range.test.ts`, `Midnight.tsx`,
+  `packages/mcp/tests/`, `docs/img/`, `KIRO.md`, `DEVPOST.md` and
+  `DEMO_SCRIPT.md`.
+- `README.md`: rewritten.
+- `docs/KIRO.md`, `docs/DEVPOST.md`, `docs/DEMO_SCRIPT.md`: new.
+- `.kiro/specs/manual-after-midnight/tasks.md`: Milestone 5 boxes; the
+  Milestone 3 deploy box (Pages is live); the Milestone 0 approval gate.
+- `docs/kiro-journal.md`: this entry and the Part A entry.
+
+**Observed while writing (every number re-checked, not copied blindly):**
+- `npm ci`, `npm run build`, `npm test`: core 61, cli 5, mcp 11, web 11.
+- `mam check demo/docs --from v1 --via v2 --to v3`: 22 findings, 20
+  blocking, exit 1.
+- The same chain through `@mam/core`: 12 repairable (`--light-up` ×9,
+  `--effect=flicker` ×2, `--fade` ×1). A second repair pass changes nothing.
+- Both URLs return HTTP 200 with the title "Manual After Midnight":
+  https://petiht.com/midnight/ and the GitHub Pages mirror.
+- The web app's clock reads v1 = 10:00 pm, v2 = 11:00 pm, v3 = midnight. The
+  demo opens at 11:00 pm, so the video script starts with a click on the
+  10:00 pm stop.
+
+**Caught:**
+- **Screenshot names are swapped.** `docs/img/repair-glow.jpg` shows the
+  quiet 10:00 pm baseline, and `docs/img/v1-quiet.jpg` shows the amber
+  repair glow (18 findings). The files were not renamed, because `docs/img`
+  is off-limits. The README pairs each image with a caption and alt text
+  that match its real content.
+- **Playwright and Hostinger are not in this journal.** KIRO.md credits them
+  as "reported by the project owner".
+
+**Corrections to earlier entries (they stay as written; corrected here):**
+- *Milestone 1* said the schema copy in `packages/core/schemas/` has "a sync
+  test to prevent drift". No such test exists. The two copies are identical
+  today, and a sync test is still to do.
+- *Milestone 2* said "`tech.md`'s exit-code table (0/1/2)" guided the CLI.
+  `tech.md` has no exit codes. They are in `design.md` §4.
+- *Milestone 1* credited "Autopilot execution". Which Kiro mode was used was
+  not recorded, so KIRO.md does not repeat it.
