@@ -6,10 +6,20 @@ A linter for Markdown manuals of versioned command-line tools. It checks every
 shell example against explicit release manifests, without running anything,
 and leaves a ghost at the exact characters a release broke.
 
-- **Live app:** https://petiht.com/midnight/
-- **Mirror:** https://bastien509.github.io/manual-after-midnight/
-- **Category:** Costume Contest (Kiroween 2026)
-- **Platform:** desktop web browser (Chrome, Edge, Firefox); no login
+| | |
+|---|---|
+| 🕯️ **Live app** (no login) | https://petiht.com/midnight/ |
+| 🪞 **Mirror** (GitHub Pages) | https://bastien509.github.io/manual-after-midnight/ |
+| ▶️ **Demo video** | https://www.youtube.com/watch?v=Rn4BkYISFgE |
+| 💻 **Source code** | https://github.com/bastien509/manual-after-midnight |
+| 🧭 **Kiro spec, steering, hooks, agent** | [`.kiro/`](.kiro) |
+| 🤖 **How Kiro was used** | [`docs/KIRO.md`](docs/KIRO.md) |
+| 📓 **Kiro journal** (day by day) | [`docs/kiro-journal.md`](docs/kiro-journal.md) |
+| 🔌 **MCP server** | [`packages/mcp`](packages/mcp) |
+
+**Category:** Costume Contest (Kiroween 2026) · **Platform:** desktop web browser (Chrome, Edge, Firefox); no login
+
+[![Watch the Manual After Midnight demo video on YouTube](https://img.youtube.com/vi/Rn4BkYISFgE/maxresdefault.jpg)](https://www.youtube.com/watch?v=Rn4BkYISFgE)
 
 | | |
 |---|---|
@@ -207,7 +217,7 @@ docs/           journal, Kiro write-up, Devpost draft, demo script, screenshots
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, copyright (c) 2026 Petit Sebastien. See [LICENSE](LICENSE).
 
 ## Disclosure
 

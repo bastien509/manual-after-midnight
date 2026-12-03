@@ -771,3 +771,10 @@ contents. That was true for a few minutes: the first capture of
 the retake. As committed now, `repair-glow.jpg` shows the amber repair glow
 (18 findings) and `v1-quiet.jpg` shows the quiet 10:00 pm baseline. The
 README image paths were swapped back so each caption matches its image.
+
+## 2026-12-03: README links and demo video (Claude Code pass)
+
+**Tooling used:** Claude Code (not a Kiro surface).
+
+- README: a links table at the top (live app, GitHub Pages mirror, YouTube demo video, source, `.kiro/`, `docs/KIRO.md`, this journal, the MCP server) and the video thumbnail.
+- LICENSE holder changed from "Manual After Midnight contributors" to Petit Sebastien at the owner's request. No code changed.
